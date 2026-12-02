@@ -121,7 +121,7 @@ a.btn{text-align:center;text-decoration:none}
       <b class="k">How it works</b>
       <ol>
         <li>These names come from our own texts: names people suggested, and things each of us has said. Five per person. Give each one a word.</li>
-        <li>Names you suggested are skipped, so the other four rate them.</li>
+        <li>Rate all of them, including your own.</li>
         <li>You get <span id="capA"></span> Hell yes, so save them for the names you’d put on a poster.</li>
         <li>Results stay hidden for all of us until everyone has voted or <span id="dl"></span>.</li>
       </ol>
@@ -166,7 +166,7 @@ a.btn{text-align:center;text-decoration:none}
       return r.json().then(function(j){ return r.ok ? j : Promise.reject(j.error || 'error'); });
     });
   }
-  function isOwn(s){ return s.by.toLowerCase() === me; }
+  function isOwn(s){ return false; }  /* names vote: everyone rates every name, their own included (Ben, 2026-12-01) */
   function rateable(){ return SONGS.filter(function(s){ return !isOwn(s); }); }
   function draftKey(){ return 'setrank-names.' + (K || '').slice(0, 6); }
   function saveDraft(){ try { localStorage.setItem(draftKey(), JSON.stringify(R)); } catch(e){} }
@@ -312,7 +312,7 @@ a.btn{text-align:center;text-decoration:none}
           return '<li class="card own"><div class="row"><div class="meta"><div class="t">' + esc(s.t) + '</div><div class="a">' + esc(s.a) + '<span class="by">' + esc(s.by) + '</span></div></div></div></li>';
         }).join('');
       }
-      box.innerHTML = head + '<p class="note" style="padding-top:0">Ranked by average rating. Hell yes = 3, Like it = 2, OK = 1, No way = 0. Your own ideas weren’t rated by you.</p><ol class="list" style="padding:0">' + html + '</ol>';
+      box.innerHTML = head + '<p class="note" style="padding-top:0">Ranked by average rating. Hell yes = 3, Like it = 2, OK = 1, No way = 0.</p><ol class="list" style="padding:0">' + html + '</ol>';
     }).catch(function(e){ box.innerHTML = '<div class="msg bad">' + (e === 'link' ? 'This link isn’t recognized.' : 'Couldn’t load results. Try again.') + '</div>'; });
   }
   function when(ms){ return new Date(ms).toLocaleString('en-US', {weekday:'long', month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZone:'America/Los_Angeles'}) + ' PT'; }
