@@ -95,6 +95,10 @@ a.btn{text-align:center;text-decoration:none}
 .spbtn{display:block;margin-top:10px;padding:12px;border-radius:10px;background:var(--green);color:var(--ink);font:700 .95rem Inter,sans-serif;text-align:center;text-decoration:none}
 .spbtn:hover{filter:brightness(1.08)}
 .spbtn:focus-visible{outline:2px solid var(--green2);outline-offset:2px}
+.secs{display:flex;gap:6px;margin:2px 0 12px}
+.secs a{flex:1;text-align:center;padding:8px 4px;border-radius:99px;border:1px solid var(--line);color:var(--muted);font:600 .82rem Inter,sans-serif;text-decoration:none}
+.secs a[aria-current=page]{border-color:var(--green);color:var(--text)}
+.secs a:focus-visible{outline:2px solid var(--green2);outline-offset:2px}
 .fine a{color:var(--muted)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){.card{transition:border-color .2s}}
@@ -106,6 +110,7 @@ a.btn{text-align:center;text-decoration:none}
     <img src="dad-logo.png" alt="DÄD">
     <div><h1>DÄD <span>SetRank</span></h1><p class="sub">Rate every song. The best rise to the top.</p></div>
   </header>
+  <nav class="secs" id="secs" aria-label="Votes"><a data-sec="new" href="./">New songs</a><a data-sec="old" href="old.html">Old songs</a><a data-sec="names" href="names.html" hidden>Band names</a></nav>
   <p class="hi" id="hi"></p>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tRate" aria-selected="true">Rate songs <span class="n" id="nRate"></span></button>
@@ -146,6 +151,7 @@ a.btn{text-align:center;text-decoration:none}
 <script>
 (function(){
   var API = 'https://hello-world-wild-king-a2ebdad-setrank.ben-2ae.workers.dev';   /* set to the Worker URL */
+  var SEC = 'new', SHOW_NAMES = false;   /* which vote this page is; Band names tab stays hidden until Ben approves the list */
   var CAP = 8;    /* Hell yes per person; the Worker confirms the value */
   var WORDS = ['No way', 'OK', 'Great tune', 'Hell yes'];
   var SONGS = [{"id": "02I6aBglJjgzxLoT65ssHw", "t": "Sting and a Bite", "a": "Ben Linford (original)", "by": "Ben", "nosp": true, "srcs": [["Current Unisonarity version", "sting-and-a-bite-unisonarity.mp3"], ["Original: v4, April 2019", "sting-and-a-bite-2019-v4.mp3"]]}, {"id": "3loLDTxBVsHus9RAERxSH1", "t": "Gypsy Woman", "a": "Jonathan Tyler & The Northern Lights", "by": "Ben"}, {"id": "6kooDsorCpWVMGc994XjWN", "t": "Black Betty", "a": "Ram Jam", "by": "Ben"}, {"id": "7eogexfpzqrkrJ8Z6B9kHQ", "t": "I Killed Robert Johnson", "a": "The Stone Foxes", "by": "Ben"}, {"id": "come-and-see", "t": "Come and See", "a": "Ben Linford (original)", "by": "Ben", "srcs": [["New version (Unisonarity)", "come-and-see.mp3"], ["Original: Push-K, live at the Sitz", "come-and-see-pushk-live-at-the-sitz.m4a"]]}, {"id": "4bINqmqxF9EUNcRvA0TZqi", "t": "Monkey Business", "a": "Skid Row", "by": "Chad"}, {"id": "0Evi149gGfqy6qLVsDSny6", "t": "Wrathchild", "a": "Iron Maiden", "by": "Chad"}, {"id": "0R5Lm5tXNbaORjdzEalM2U", "t": "Fame", "a": "Infectious Grooves", "by": "Chad"}, {"id": "52vPkD50txtHUPjHptBvkv", "t": "Gettin' Betta - Live", "a": "Pat Travers Band", "by": "Chad"}, {"id": "1pHPpLVH2XEN0xYRoQs4wq", "t": "Word Up!", "a": "Korn", "by": "Chad"}, {"id": "59WN2psjkt1tyaxjspN8fp", "t": "Killing In The Name", "a": "Rage Against The Machine", "by": "Todd"}, {"id": "6hqIXyo6GxydAnoI8XeIrV", "t": "Rusty Cage", "a": "Soundgarden", "by": "Todd"}, {"id": "39RGjsGMaKN7r7BZRdn1wV", "t": "Mr. Brownstone", "a": "Guns N' Roses", "by": "Todd"}, {"id": "7w6PJe5KBPyvuRYxFkPssC", "t": "No More Tears", "a": "Ozzy Osbourne", "by": "Todd"}, {"id": "1XIh7vGeTRTbCmWAX6A8u8", "t": "Cult of Personality", "a": "Living Colour", "by": "Todd"}, {"id": "2Ghp7Ko67utW6Xk07MkVKj", "t": "Wasted Years", "a": "Iron Maiden", "by": "Greg"}, {"id": "337kipThk7s7nHJ8POg1jK", "t": "Why Go", "a": "Pearl Jam", "by": "Greg"}, {"id": "56SkdBKyR2zOkjk6wVFI9s", "t": "Possum Kingdom", "a": "Toadies", "by": "Greg"}, {"id": "21DoHdylVabjs39DDttptx", "t": "Big Empty", "a": "Stone Temple Pilots", "by": "Greg"}, {"id": "7jIAttgQTpLDoNtykIQXjH", "t": "Blister In The Sun", "a": "Violent Femmes", "by": "Greg"}, {"id": "7x8dCjCr0x6x2lXKujYD34", "t": "The Pretender", "a": "Foo Fighters", "by": "Joel"}, {"id": "1L94M3KIu7QluZe63g64rv", "t": "Alive", "a": "Pearl Jam", "by": "Joel"}, {"id": "2PFIZFcGry0po3ZfRZkzKc", "t": "Hysteria", "a": "Def Leppard", "by": "Joel"}, {"id": "77YKoNCjP5hWqiXMRG2839", "t": "Shine", "a": "Collective Soul", "by": "Joel"}, {"id": "1vcxF91pWs9uNwDROuiCPB", "t": "Savior", "a": "Rise Against", "by": "Joel"}];
@@ -339,7 +345,14 @@ a.btn{text-align:center;text-decoration:none}
     }).catch(function(err){ renderBar(); flash(typeof err === 'string' && err.indexOf('Hell yes') >= 0 ? err : 'That didn’t save. Check your connection and try again.', false); });
   };
 
-  function startApp(){ $('app').hidden = false; $('bar').hidden = false; renderSongs(); window.scrollTo(0, 0); }
+  function startApp(){
+    Array.prototype.forEach.call(document.querySelectorAll('#secs a'), function(a){
+      var sec = a.getAttribute('data-sec');
+      a.href = (sec === 'new' ? './' : sec + '.html') + '?k=' + encodeURIComponent(K);
+      if(sec === SEC) a.setAttribute('aria-current', 'page');
+      if(sec === 'names') a.hidden = !(SHOW_NAMES || SEC === 'names');
+    });
+    $('app').hidden = false; $('bar').hidden = false; renderSongs(); window.scrollTo(0, 0); }
   if(!K || !API){ $('bad').hidden = false; return; }
   api('/ballot').then(function(b){
     me = String(b.name || '').toLowerCase(); voted = b.voted; deadline = b.deadline || 0; CAP = b.maxThrees || CAP;
